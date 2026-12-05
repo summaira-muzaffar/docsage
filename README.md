@@ -1,4 +1,4 @@
-# RAG Lab
+# DocSage
 
 Ask questions about your own documents. The app finds the most relevant passages, gives them to Gemini, and answers with citations like `[1]`.
 
