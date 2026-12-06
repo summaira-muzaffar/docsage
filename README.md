@@ -1,9 +1,21 @@
 # DocSage
+
 Live demo: https://huggingface.co/spaces/summaira-muzaffar/docsage
 
-Ask questions about your own documents. The app finds the most relevant passages, gives them to Gemini, and answers with citations like `[1]`.
+## What it does
 
-## Quick start
+Ask questions about your own documents.
+
+- The app finds the most relevant passages in your documents.
+- It gives those passages to Gemini, and Gemini writes the answer.
+- Gemini is Google's large language model.
+- Every answer comes with citations like `[1]`, so you can check where it came from.
+- This method is called RAG: retrieval augmented generation.
+- Retrieval means finding the right passages first, instead of asking the model to guess from memory.
+
+## How to run it
+
+### Quick start
 
 | Step | Windows | Mac / Linux |
 |---|---|---|
@@ -11,20 +23,20 @@ Ask questions about your own documents. The app finds the most relevant passages
 | 2. Activate it | `.venv\Scripts\activate` | `source .venv/bin/activate` |
 | 3. Install | `pip install -r requirements.txt` | `pip install -r requirements.txt` |
 | 4. Create settings file | `copy .env.example .env` | `cp .env.example .env` |
-| 5. Add your key | Open `.env`, set `GEMINI_API_KEY=...` | same |
+| 5. Add your key | Open `.env`, set `GEMINI_API_KEY=<redacted> | Open `.env`, set `GEMINI_API_KEY=<redacted> |
 | 6. Build the index | `python ingest.py` | `python ingest.py` |
 | 7. Ask | `python ask.py "How many sick days do I get?"` | same |
 
-Get a free key at [aistudio.google.com](https://aistudio.google.com) > **Get API key**.
-The first `ingest.py` run downloads a small embedding model, so it takes a minute.
+- Get a free key at [aistudio.google.com](https://aistudio.google.com), then Get API key.
+- The first `ingest.py` run downloads a small embedding model, so it takes a minute.
+- An embedding model turns text into numbers (vectors) so similar text can be found by search.
+- No key yet? Set `LLM_BACKEND=echo` in `.env` to see only the retrieved text.
 
-No key yet? Set `LLM_BACKEND=echo` in `.env` to see only the retrieved text.
-
-## Ways to run it
+### Ways to run it
 
 | Want | Command |
 |---|---|
-| Terminal Q&A | `python ask.py` |
+| Terminal Q and A | `python ask.py` |
 | Web app (chat UI) | `streamlit run app.py --server.fileWatcherType none` |
 | Web API (docs at `/docs`) | `uvicorn api:app --reload` |
 | Retrieval score | `python evaluate.py` |
@@ -35,7 +47,7 @@ In the web app, click **Build / rebuild index** in the sidebar once before askin
 
 1. Put `.md`, `.txt` or `.pdf` files in `data/docs/`.
 2. Run `python ingest.py` again.
-3. Replace `eval/questions.json` with 20-30 questions about your files.
+3. Replace `eval/questions.json` with 20 to 30 questions about your files.
 
 ## Settings (`.env`)
 
@@ -51,11 +63,12 @@ In the web app, click **Build / rebuild index** in the sidebar once before askin
 
 ## How it works
 
-```
-INGEST (once)                         ASK (every question)
-documents -> chunks -> vectors        question -> vector -> top-k chunks
-          -> saved in chroma_db/                         -> Gemini -> answer + sources
-```
+Two steps, ingest once, ask every time:
+
+- Ingest: documents become chunks, chunks become vectors, vectors are saved in `chroma_db/`.
+- Ask: your question becomes a vector, the top-k chunks are found, Gemini answers with sources.
+- ChromaDB is the vector database that stores and searches the vectors.
+- Top-k means the k most relevant passages, here 4 by default.
 
 | File | Job |
 |---|---|
@@ -67,9 +80,13 @@ documents -> chunks -> vectors        question -> vector -> top-k chunks
 | `rag/retriever.py` | Question to top-k chunks |
 | `rag/llm.py` | Prompt + Gemini call (or echo mode) |
 | `rag/pipeline.py` | Connects everything |
-| `ingest.py`, `ask.py`, `evaluate.py` | Command-line tools |
+| `ingest.py`, `ask.py`, `evaluate.py` | Command line tools |
 | `app.py` | Streamlit chat app |
 | `api.py` | FastAPI web API |
+
+## Results
+
+The original README gives no measured accuracy numbers, only the command `python evaluate.py` to score retrieval yourself. No results are invented here.
 
 ## Troubleshooting
 
@@ -82,7 +99,7 @@ documents -> chunks -> vectors        question -> vector -> top-k chunks
 
 ## Experiments
 
-Change one setting at a time, then re-run `python ingest.py` and `python evaluate.py`.
+- Change one setting at a time, then re-run `python ingest.py` and `python evaluate.py`.
 
 | Setting | Try |
 |---|---|
