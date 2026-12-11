@@ -1,4 +1,12 @@
-# DocSage
+<div align="center">
+<h1>DocSage</h1>
+
+**Ask questions about your own documents, and get answers with citations.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/) [![ChromaDB](https://img.shields.io/badge/ChromaDB-4D7C0F)](https://www.trychroma.com/) [![Live Demo](https://img.shields.io/badge/Live%20Demo-Hugging%20Face-FFD21F?logo=huggingface&logoColor=black)](https://huggingface.co/spaces/summaira-muzaffar/docsage)
+
+[What it does](#what-it-does) · [Quick Start](#how-to-run-it) · [Live Demo](https://huggingface.co/spaces/summaira-muzaffar/docsage) · [How it works](#how-it-works) · [Settings](#settings)
+</div>
 
 Live demo: https://huggingface.co/spaces/summaira-muzaffar/docsage
 
@@ -12,6 +20,17 @@ Ask questions about your own documents.
 - Every answer comes with citations like `[1]`, so you can check where it came from.
 - This method is called RAG: retrieval augmented generation.
 - Retrieval means finding the right passages first, instead of asking the model to guess from memory.
+
+## How it works
+
+![Architecture](architecture.svg)
+
+- Put your documents in data/docs/, as PDF, TXT or MD files.
+- Ingest once with python ingest.py, which splits them into chunks and stores vectors in ChromaDB.
+- Ask a question with python ask.py, or in the Streamlit app, app.py.
+- The retriever in rag/retriever.py finds the top 4 passages closest to your question.
+- Gemini, Google large language model, answers using only those passages.
+- Every answer comes with citations like [1], so you can check where it came from.
 
 ## How to run it
 
